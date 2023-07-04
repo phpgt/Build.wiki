@@ -17,7 +17,6 @@ Notice how files can trigger either running a PHP dependency within `vendor/bin`
 	"script/**/*.es6": {
 		"require": {
 			"node": "*",
-			"babel": "*",
 			"./node_modules/.bin/esbuild": ">=0.17.12"
 		},
 		"execute": {
