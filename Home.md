@@ -18,7 +18,7 @@ Notice how files can trigger either running a PHP dependency within `vendor/bin`
 		"require": {
 			"node": "*",
 			"babel": "*",
-			"webpack": "*"
+			"./node_modules/.bin/esbuild": ">=0.17.12"
 		},
 		"execute": {
 			"command": "./node_modules/.bin/esbuild",
@@ -38,7 +38,7 @@ Notice how files can trigger either running a PHP dependency within `vendor/bin`
 
 	"style/**/*.scss": {
 		"require": {
-			"sass": "*"
+			"sass": ">=1.6"
 		},
 		"execute": {
 			"command": "/usr/local/bin/sass",
