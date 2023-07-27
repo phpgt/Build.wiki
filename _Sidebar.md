@@ -1,4 +1,5 @@
 - [[Home]]
+- [[Command line usage]]
 - [[Build tasks]]
 - [[Different environments]]
 - [[Examples]]
