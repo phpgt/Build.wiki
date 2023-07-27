@@ -8,6 +8,12 @@ Running the build command will perform a one-off build, iterating over each matc
 
 This is where the build tasks' file pattern comes in, which are covered in the next section.
 
+## Default config
+
+Your project or framework can define a default build config that will be overridden by the content of your primary config file. For example, a framework can supply a `build.default.json` which defines a lot of standard web development build tasks, and your application's build.json can override individual tasks or introduce its own.
+
+For more information, read the [[default config]] page.
+
 ***
 
 In the next page, learn about [[build tasks]].
