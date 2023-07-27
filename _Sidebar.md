@@ -1,5 +1,6 @@
 - [[Home]]
 - [[Command line usage]]
 - [[Build tasks]]
+- [[Default config]]
 - [[Different environments]]
 - [[Examples]]
