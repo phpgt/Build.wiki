@@ -63,6 +63,16 @@ Notice how files can trigger either running a PHP dependency within `vendor/bin`
 			"command": "vendor/bin/sync",
 			"arguments": ["asset/", "www/asset", "--delete"]
 		}
+	},
+
+	"data/upload/**/*": {
+		"require": {
+			"vendor/bin/sync": "*"
+		},
+		"execute": {
+			"command": "vendor/bin/sync",
+			"arguments": ["data/upload", "www/data/upload", "--symlink"]
+		}
 	}
 }
 
