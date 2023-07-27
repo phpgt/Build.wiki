@@ -1,1 +1,4 @@
 - [[Home]]
+- [[Build tasks]]
+- [[Different environments]]
+- [[Examples]]
