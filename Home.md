@@ -57,13 +57,13 @@ Notice how files can trigger either running a PHP dependency within `vendor/bin`
 
 	"asset/**/*": {
 		"require": {
-			"vendor/bin/sync": "*"
+			"vendor/bin/sync": ">=1.3.0"
 		},
 		"execute": {
 			"command": "vendor/bin/sync",
-			"arguments": ["asset/", "www/asset", "--delete"]
+			"arguments": ["./asset", "./www/asset", "--symlink"]
 		}
-	},
+	}
 
 	"data/upload/**/*": {
 		"require": {
