@@ -42,5 +42,25 @@ Example require:
 
 This will ensure that `node` is at least version 16.3, including any subsequent major releases, and that `webpack` is version 4, at least 4.9.
 
+An example `build.json` with a single Task block that uses Webpack to compile ES6 files within the script directory:
+
+Putting this all together, here's a build.json file that defines a single task block that compiles ES6 files within the script directory, to the www directory, using Webpack:
+
+```json
+{
+	"script/**/*.es6": {
+		"name": "Compile ES6 with source map",
+		"require": {
+			"node": "*",
+			"babel": "*",
+			"webpack": "*"
+		},
+		"execute": {
+			"command": "webpack",
+			"arguments": ["--entry","./script/script.es6", "--output-path", "./www", "--output-filename", "script.js", "--devtool", "source-map", "--mode", "development"]
+		}
+	}
+}
+```
 ***
 
