@@ -42,9 +42,9 @@ Example require:
 
 This will ensure that `node` is at least version 16.3, including any subsequent major releases, and that `webpack` is version 4, at least 4.9.
 
-An example `build.json` with a single Task block that uses Webpack to compile ES6 files within the script directory:
+## Putting it all together
 
-Putting this all together, here's a build.json file that defines a single task block that compiles ES6 files within the script directory, to the www directory, using Webpack:
+Here's a build.json file that defines a single task block that compiles ES6 files within the script directory, to the www directory, using Webpack:
 
 ```json
 {
@@ -64,3 +64,4 @@ Putting this all together, here's a build.json file that defines a single task b
 ```
 ***
 
+Next, learn about running modified builds in [[different environments]].
