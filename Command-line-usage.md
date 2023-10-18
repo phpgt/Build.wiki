@@ -2,6 +2,8 @@ The expected method of usage is through the command line. When this library is i
 
 The `build` command looks in the current working directory for a `build.json` configuration file, where the individual [[build tasks]] are listed. If you want to use a different configuration file, use the `-c` or `--config` argument. For example: `build --config settings/php/build.json`.
 
+[Environment-specific build files](Different-environments) will be loaded automatically.
+
 ## Watching for changes
 
 Running the build command will perform a one-off build, iterating over each matching build task and executing accordingly. You can set the build command to "watch" for changes to the filesystem, and automatically execute another build whenever there's a change to the source files. This is done using the `-w` or `--watch` argument.
