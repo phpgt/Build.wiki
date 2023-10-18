@@ -19,8 +19,8 @@ With the two patterns explained above, a `build.json` with two empty task blocks
 Task blocks are JSON objects with the following required keys:
 
 + `name` (`string`) - An explanatory name of the task, for example `Compile & minify ES6`
-+ `execute` (`object`) - Description of the command/script to execute
 + `require` (`object`) - List of required commands and versions for the task to execute
++ `execute` (`object`) - Description of the command/script to execute
 
 ### The execute block
 
