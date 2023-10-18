@@ -1,6 +1,6 @@
 This project provides a system for defining and running client-side build processes automatically, using tools already installed by your favourite client-side dependency manager.
 
-This library assumes the configuration of the system is already configured.
+This library assumes the environment of the system is already configured.
 
 The primary objective is to provide a client-side build system that is automatically configured for PHP projects, leaving the configuration of the system down to the developer's choice of client-side dependency management software.
 
