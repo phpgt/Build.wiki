@@ -69,3 +69,5 @@ The default WebEngine build configuration is as follows:
 	}
 }
 ```
+
+This is called automatically as part of the `gt build` command, which is WebEngine-specific functionality.
