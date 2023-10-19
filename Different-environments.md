@@ -72,4 +72,8 @@ Notice how there is only one task block, and within that task block, only the pr
 
 Running `build --mode production` will execute all of the base `build.json` task blocks, with the modified ES6 production compilation execution arguments.
 
+***
+
+Next, check out the [[default config]] provided to WebEngine applications.
+
 [task blocks]: Build-tasks#task-blocks
