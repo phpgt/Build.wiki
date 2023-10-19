@@ -74,6 +74,6 @@ Running `build --mode production` will execute all of the base `build.json` task
 
 ***
 
-Next, check out the [[default config]] provided to WebEngine applications.
+Next, check out how [[default config]] can be used across multiple projects.
 
 [task blocks]: Build-tasks#task-blocks
