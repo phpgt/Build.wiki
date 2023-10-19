@@ -18,4 +18,4 @@ For more information, read the [[default config]] page.
 
 ***
 
-In the next page, learn about [[build tasks]].
+In the next section, learn about [[build tasks]].
