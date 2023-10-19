@@ -80,4 +80,4 @@ Notice how files can trigger either running a PHP dependency within `vendor/bin`
 
 ***
 
-Learn about [[command line usage]] in the next page.
+Learn about [[command line usage]] in the next section.
