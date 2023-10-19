@@ -10,9 +10,11 @@ The name of the build mode is always appended to the file's name, between the ba
 
 To run a specific build mode, specify its name using the `--mode` parameter, or `-m` short parameter.
 
-## Example build override in production
+## Example production build override
 
-Take this base `build.json` file that has three different task blocks:
+Take this base `build.json` file that has three different task blocks. It acts as the base configuration for any other modes specified.
+
+`build.json`:
 
 ```json
 {
@@ -24,7 +26,7 @@ Take this base `build.json` file that has three different task blocks:
 		},
 		"execute": {
 			"command": "./node_modules/.bin/esbuild",
-			"arguments": ["script/script.es6", "--bundle", "--sourcemap", "--outfile=www/script.js", "--loader:.es6=js", "--target=chrome105,firefox105,edge105,safari15"]
+			"arguments": ["script/script.es6", "--bundle", "--sourcemap", "--outfile=www/script.js", "--loader:.es6=js"]
 		}
 	},
 
@@ -51,5 +53,23 @@ Take this base `build.json` file that has three different task blocks:
 
 ```
 
+In production, the ES6 compilation stage should have different execution arguments. Rather than supplying the whole configuration again, only the task blocks that are different need to be defined in the mode file.
+
+`build.production.json`:
+
+```json
+{
+	"script/**/*.es6": {
+		"name": "ES6 production compilation",
+		"execute": {
+			"arguments": ["script/script.es6", "--bundle", "--outfile=www/script.js", "--loader:.es6=js", "--target=chrome105,firefox105,edge105,safari15"]
+		}
+	}
+}
+```
+
+Notice how there is only one task block, and within that task block, only the properties that need changing have been specified. 
+
+Running `build --mode production` will execute all of the base `build.json` task blocks, with the modified ES6 production compilation execution arguments.
 
 [task blocks]: Build-tasks#task-blocks
