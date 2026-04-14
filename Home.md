@@ -1,83 +1,50 @@
-This project provides a system for defining and running client-side build processes automatically, using tools already installed by your favourite client-side dependency manager.
+PHP.GT Build provides a system to describe client-side build work in one place and run it from PHP projects without introducing another package manager or task runner of its own.
 
-This library assumes the environment of the system is already configured.
+The library does two jobs:
 
-The primary objective is to provide a client-side build system that is automatically configured for PHP projects, leaving the configuration of the system down to the developer's choice of client-side dependency management software.
+- checks that the commands the project depends on are installed and meet the version constraints
+- runs the relevant commands when matching source files exist, either once or continuously in watch mode
 
-## Quick example
+Build does not install or manage front-end tooling for us. We can keep using whatever tooling is preferred, whether that means `node_modules/.bin`, `vendor/bin`, or programs installed elsewhere on the system.
 
-Your project's build requirements are defined in the `build.json` file, and describe what command to run when source files change within a certain file-matching pattern.
+## What the configuration looks like
 
-Notice how files can trigger either running a PHP dependency within `vendor/bin`, running a local client-side dependency within `node_modules`, or running a system-installed program.
+The recommended format is `build.ini`. Each section name is a file pattern, and each section describes the command to run for that pattern.
 
-`build.json`:
+`build.ini`:
 
-```json
-{
-	"script/**/*.es6": {
-		"require": {
-			"node": "*",
-			"./node_modules/.bin/esbuild": ">=0.17.12"
-		},
-		"execute": {
-			"command": "./node_modules/.bin/esbuild",
-			"arguments": ["script/script.es6", "--bundle", "--sourcemap", "--outfile=www/script.js", "--loader:.es6=js", "--target=chrome105,firefox105,edge105,safari15"]
-		}
-	},
+```ini
+[script/**/*.es6]
+name=Bundle JavaScript
+require=node_modules/.bin/esbuild >=0.17, node >=18
+execute=./node_modules/.bin/esbuild ./script/app.es6 --bundle --sourcemap --outfile=./www/script.js
 
-	"script/**/*.js": {
-		"require": {
-			"vendor/bin/sync": "*"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["--pattern", "*.js", "script", "www/script"]
-		}
-	},
+[style/**/*.scss]
+name=Compile Sass
+require=sass >=1.6
+execute=sass ./style/style.scss ./www/style.css
 
-	"style/**/*.scss": {
-		"require": {
-			"sass": ">=1.6"
-		},
-		"execute": {
-			"command": "/usr/local/bin/sass",
-			"arguments": ["./style/style.scss", "www/style.css"]
-		}
-	},
-
-	"style/**/*.css": {
-		"require": {
-			"vendor/bin/sync": "*"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["--pattern", "*.css", "style", "www/style"]
-		}
-	},
-
-	"asset/**/*": {
-		"require": {
-			"vendor/bin/sync": ">=1.3.0"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["./asset", "./www/asset", "--symlink"]
-		}
-	}
-
-	"data/upload/**/*": {
-		"require": {
-			"vendor/bin/sync": "*"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["data/upload", "www/data/upload", "--symlink"]
-		}
-	}
-}
-
+[asset/**/*]
+name=Publish static assets
+require=vendor/bin/sync ^1.3
+execute=vendor/bin/sync ./asset ./www/asset --symlink
 ```
 
-***
+When we run `vendor/bin/build`, Build checks the requirements first and then executes each task whose glob matches at least one file.
 
-Learn about [[command line usage]] in the next section.
+## INI is now the default
+
+Build still supports `build.json`, but `build.ini` is usually more compact for this kind of command-focused configuration.
+
+JSON support remains available for projects that already use it, or for cases where a nested object structure is preferred. There's a separate [[JSON configuration example]] page showing the equivalent layout.
+
+## A few details worth knowing early
+
+- If both `build.ini` and `build.json` exist in the same directory, Build uses `build.ini`.
+- Mode files work with both formats: `build.production.ini` or `build.production.json`.
+- The `require` line is optional, but it is worth using so problems are detected before a build starts.
+- Task names are optional. If omitted, the command itself is used in log output.
+
+---
+
+Start with [[command line usage]] to see how Build finds configuration files and how the command-line options fit together.

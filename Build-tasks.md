@@ -1,67 +1,100 @@
-The outer keys of the `build.json` define the file-matching patterns that will trigger the individual tasks. For one off builds, each pattern that has matching files will execute in turn. For builds that are _watching_, a file watcher will trigger whenever a file changes that is matched by the pattern.
+Each build task starts with a file pattern. When that pattern matches one or more files, Build knows which command to run.
 
-For example, to trigger a build whenever a Jpeg image changes in the `images` directory, a match pattern of `images/*.jpg` can be used. Extended wildcard patterns can be used, which can recursively match file paths. For example, a build can be triggered whenever any ES6 source file is changed within the `script` directory, by using `script/**/*.es6`.
+Examples:
 
-With the two patterns explained above, a `build.json` with two empty task blocks would look like this:
+- `images/*.jpg` matches JPEG files directly inside `images/`
+- `script/**/*.es6` matches ES6 files anywhere under `script/`
+- `asset/**/*` matches every file under `asset/`
 
-```json
-{
-	"images/*.jpg": {
-	},
+For one-off builds, Build checks each pattern in turn and runs the matching tasks once.
+For watch mode, Build keeps checking the same patterns and reruns tasks when the modification time of a matched file changes.
 
-	"script/**/*.es6": {
-	}
-}
+## INI task format
+
+In `build.ini`, each task is a section:
+
+```ini
+[script/**/*.es6]
+name=Bundle JavaScript
+require=node_modules/.bin/esbuild >=0.17, node >=18
+execute=./node_modules/.bin/esbuild ./script/app.es6 --bundle --sourcemap --outfile=./www/script.js
 ```
 
-## Task blocks
+The section name is the glob pattern.
 
-Task blocks are JSON objects with the following required keys:
+The supported keys are:
 
-+ `name` (`string`) - An explanatory name of the task, for example `Compile & minify ES6`
-+ `require` (`object`) - List of required commands and versions for the task to execute
-+ `execute` (`object`) - Description of the command/script to execute
+- `name`: optional label used in success output
+- `require`: optional comma-separated list of command/version pairs
+- `execute`: required command line to run
 
-### The execute block
+If `name` is omitted, Build logs the command instead.
 
-+ `command` (`string`) - The command/script to execute, e.g. `"webpack"`
-+ `arguments` (`array<string>`) - A list of all arguments the command requires, e.g. `["--entry", "./script/script.es6", "--output-filename", "script.js"]`
+If `require` is omitted, the task still runs, but Build will not check the environment first.
 
-### The require block
+## The `require` line
 
-The `require` object is optional, but recommended. The keys of the object are commands/scripts that are required to be present in the environment, and the values of the objects are the [semver version constraints](https://semver.org/) that are required.
+The `require` line is a comma-separated list. Each item contains a command name followed by an optional version constraint.
 
-Example require:
-
-```json
-{
-	"node": ">=16.3",
-	"webpack": "^4.9"
-}
+```ini
+require=node >=18, sass >=1.6, vendor/bin/sync ^1.3
 ```
 
-This will ensure that `node` is at least version 16.3, including any subsequent major releases, and that `webpack` is version 4, at least 4.9.
+These version constraints use Composer semver rules.
 
-## Putting it all together
+If the version is omitted, it defaults to `*`, which means “the command only needs to exist”.
 
-Here's a build.json file that defines a single task block that compiles ES6 files within the script directory, to the www directory, using Webpack:
-
-```json
-{
-	"script/**/*.es6": {
-		"name": "Compile ES6 with source map",
-		"require": {
-			"node": "*",
-			"babel": "*",
-			"webpack": "*"
-		},
-		"execute": {
-			"command": "webpack",
-			"arguments": ["--entry","./script/script.es6", "--output-path", "./www", "--output-filename", "script.js", "--devtool", "source-map", "--mode", "development"]
-		}
-	}
-}
+```ini
+require=esbuild, vendor/bin/sitemap ^1.0
 ```
-***
+## The `execute` line
 
-Next, learn about running modified builds in [[different environments]].
+The `execute` line is split into the command and its arguments.
+
+```ini
+execute=sass ./style/style.scss ./www/style.css
+```
+
+Quoted arguments are supported:
+
+```ini
+execute=./node_modules/.bin/esbuild "script/my cool script.es6" --bundle --outfile=./www/script.js
+```
+
+There are a few parser rules to be aware of:
+
+- `execute` is required
+- the command part may not be empty
+- quoted arguments must be terminated correctly
+- the line may not contain `;`, `#`, or line breaks
+
+Those restrictions keep the configuration focused on one command invocation per task.
+
+## Full INI example
+
+```ini
+[script/**/*.es6]
+name=Bundle JavaScript
+require=node_modules/.bin/esbuild >=0.17, node >=18
+execute=./node_modules/.bin/esbuild ./script/app.es6 --bundle --sourcemap --outfile=./www/script.js
+
+[style/**/*.scss]
+name=Compile Sass
+require=sass >=1.6
+execute=sass ./style/style.scss ./www/style.css
+
+[page/**/*.php]
+name=Generate sitemap
+require=vendor/bin/sitemap ^1.0
+execute=php vendor/bin/sitemap src/page www/sitemap.xml
+```
+
+## JSON is still supported
+
+If a project already uses JSON, the same concepts are available through `build.json`, with `require` and `execute` written as nested objects.
+
+See [[JSON configuration example]] for a complete example.
+
+---
+
+Next, move on to [[different environments]] to see how task definitions are overridden per mode.

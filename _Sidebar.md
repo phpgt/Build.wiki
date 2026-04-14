@@ -3,3 +3,4 @@
 - [[Build tasks]]
 - [[Different environments]]
 - [[Default config]]
+- [[JSON configuration example]]

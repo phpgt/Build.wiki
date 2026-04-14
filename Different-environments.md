@@ -1,79 +1,71 @@
-Having a single file to define all of your client-side build requirements has limitations when different environments are used. For example, when deploying your project to production, you may want to have a different build step for a particular task, such as compiling JavaScript without dev tools like source maps.
+One project often needs slightly different build steps in different places. A local development build may generate source maps, while a production build may omit them. Build handles this through _modes_.
 
-## Build modes
+## How modes are named
 
-The base build configuration for the library utilises a configuration file named `build.json`. However, the build process is flexible and allows for custom configurations tailored to different build modes. 
+The mode name is inserted before the file extension:
 
-These specialised configurations are called _build modes_ and take the form of files such as `build.development.json` and `build.production.json`. These files provide the ability to override the build process according to the specific needs of a given environment or mode.
+- `build.ini` + mode `production` becomes `build.production.ini`
+- `build.json` + mode `production` becomes `build.production.json`
 
-The name of the build mode is always appended to the file's name, between the basename and the extension.
+To use a mode:
 
-To run a specific build mode, specify its name using the `--mode` parameter, or `-m` short parameter.
-
-## Example production build override
-
-Take this base `build.json` file that has three different task blocks. It acts as the base configuration for any other modes specified.
-
-`build.json`:
-
-```json
-{
-	"script/**/*.es6": {
-		"name": "ES6 compilation with source maps",
-		"require": {
-			"node": "*",
-			"./node_modules/.bin/esbuild": ">=0.17.12"
-		},
-		"execute": {
-			"command": "./node_modules/.bin/esbuild",
-			"arguments": ["script/script.es6", "--bundle", "--sourcemap", "--outfile=www/script.js", "--loader:.es6=js"]
-		}
-	},
-
-	"style/**/*.scss": {
-		"require": {
-			"sass": ">=1.6"
-		},
-		"execute": {
-			"command": "/usr/local/bin/sass",
-			"arguments": ["./style/style.scss", "www/style.css"]
-		}
-	},
-
-	"asset/**/*": {
-		"require": {
-			"vendor/bin/sync": ">=1.3.0"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["./asset", "./www/asset", "--symlink"]
-		}
-	}
-}
-
+```bash
+vendor/bin/build --mode production
+vendor/bin/build -m dev
 ```
 
-In production, the ES6 compilation stage should have different execution arguments. Rather than supplying the whole configuration again, only the task blocks that are different need to be defined in the mode file.
+Build loads the base configuration first, then loads the mode file, then recursively merges the two.
 
-`build.production.json`:
+## INI example
 
-```json
-{
-	"script/**/*.es6": {
-		"name": "ES6 production compilation",
-		"execute": {
-			"arguments": ["script/script.es6", "--bundle", "--outfile=www/script.js", "--loader:.es6=js", "--target=chrome105,firefox105,edge105,safari15"]
-		}
-	}
-}
+Base configuration:
+
+`build.ini`
+
+```ini
+[script/**/*.es6]
+name=Bundle JavaScript
+require=node_modules/.bin/esbuild >=0.17
+execute=./node_modules/.bin/esbuild ./script/app.es6 --bundle --sourcemap --outfile=./www/script.js
+
+[style/**/*.scss]
+name=Compile Sass
+require=sass >=1.6
+execute=sass ./style/style.scss ./www/style.css
 ```
 
-Notice how there is only one task block, and within that task block, only the properties that need changing have been specified. 
+Production override:
 
-Running `build --mode production` will execute all of the base `build.json` task blocks, with the modified ES6 production compilation execution arguments.
+`build.production.ini`
 
-***
+```ini
+[script/**/*.es6]
+name=Bundle JavaScript for production
+execute=./node_modules/.bin/esbuild ./script/app.es6 --bundle --minify --outfile=./www/script.js
+```
 
-Next, check out how [[default config]] can be used across multiple projects.
+The production file only contains the task that changes.
 
-[task blocks]: Build-tasks#task-blocks
+Running `vendor/bin/build --mode production` keeps the Sass task from `build.ini`, but replaces the `name` and `execute` values of the JavaScript task with those from `build.production.ini`.
+
+## Partial overrides are allowed
+
+Mode files do not need to repeat the whole task definition.
+
+For example, if we only want to change the arguments in an execute command, we can override just that property and leave the requirements and block name alone.
+
+## Adding tasks in a mode
+
+A mode file can also introduce brand new tasks.
+
+For example, a `build.dev.ini` file might add a sitemap generator or some diagnostic step that only runs during development.
+
+## Missing mode files
+
+If we ask for a mode and the corresponding file does not exist, Build stops with an error rather than silently continuing with the wrong configuration.
+
+That makes deployment mistakes more obvious when they happen.
+
+---
+
+Next, read [[default config]] to see how shared defaults and project-specific overrides fit together.

@@ -1,75 +1,39 @@
-Use the `--default` argument to include a default build configuration in your library. This way, a `build.json` is only required if the developer wants a custom configuration. This is the behaviour of [WebEngine] applications - a build.default.json is provided as part of the WebEngine framework, providing a sensible set of defaults for new projects, and application developers can choose whether to override any particular section to suit their project's needs.
+Default configuration lets a framework, starter project, or shared internal tool provide a base set of build tasks without forcing every project to copy the same file.
 
-For example: `build --default path/to/my/build.default.json`
+If the project does not have its own build file, Build can fall back to the path supplied by `--default`.
 
-The default WebEngine build configuration is as follows:
-
-`build.default.json`:
-
-```json
-{
-	"script/**/*.es6": {
-		"require": {
-			"node": "*",
-			"babel": "*",
-			"webpack": "*"
-		},
-		"execute": {
-			"command": "webpack",
-			"arguments": ["--entry","./script/script.es6", "--output-path", "./www", "--output-filename", "script.js", "--devtool", "source-map", "--mode", "development"]
-		}
-	},
-
-	"script/*sw.js": {
-		"require": {
-			"vendor/bin/sync": "*"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["--pattern", "*sw.js", "script", "www/"]
-		}
-	},
-
-	"script/**/*.js": {
-		"require": {
-			"vendor/bin/sync": "*"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["--pattern", "*.js", "script", "www/script"]
-		}
-	},
-
-	"style/**/*.scss": {
-		"require": {
-			"sass": "*"
-		},
-		"execute": {
-			"command": "sass",
-			"arguments": ["./style/style.scss", "www/style.css"]
-		}
-	},
-
-	"style/**/*.css": {
-		"require": {
-			"vendor/bin/sync": "*"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["--pattern", "*.css", "style", "www/style"]
-		}
-	},
-
-	"asset/**/*": {
-		"require": {
-			"vendor/bin/sync": ">=1.3.0"
-		},
-		"execute": {
-			"command": "vendor/bin/sync",
-			"arguments": ["./asset", "./www/asset", "--symlink"]
-		}
-	}
-}
+```bash
+vendor/bin/build --default ./config/build.default.ini
 ```
 
-This is called automatically as part of the `gt build` command, which is WebEngine-specific functionality.
+The default path may be either:
+
+- a specific file such as `./config/build.default.ini`
+- a directory containing `build.ini` or `build.json`
+
+## How Build chooses between project and default config
+
+Build checks for the project configuration first.
+
+If a project configuration is found, that file is used.
+If no project configuration is found, Build tries the default path.
+
+This makes defaults a good fit for frameworks and skeleton applications: projects can accept the shared configuration as-is, or add their own file when they need to customise it.
+
+## Overriding shared defaults
+
+Once a project supplies its own `build.ini` or `build.json`, that project file becomes the active configuration.
+
+This is useful when the shared default covers most projects, but one application needs a different entry point, a production-only optimisation, or an extra task for a particular directory.
+
+Mode files continue to work in the usual way on top of whichever base configuration is active.
+
+## WebEngine
+
+WebEngine exposes Build through `gt build`, so it can provide framework-level defaults while still allowing application projects to define their own configuration when required.
+
+The Build repository is maintained separately, so the behaviour described here applies whether Build is used inside WebEngine or on its own.
+
+---
+
+From here, continue to see a [[JSON configuration example]].

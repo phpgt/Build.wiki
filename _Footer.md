@@ -1,1 +1,1 @@
-PHP.Gt/Build is a separately maintained component of [PHP.Gt/WebEngine](https://www.php.gt/webengine).
+PHP.GT/Build is a separately maintained component of [PHP.GT/WebEngine](https://www.php.gt/webengine).
