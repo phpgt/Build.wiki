@@ -1,5 +1,6 @@
 - [[Home]]
 - [[Command line usage]]
+- [[Installing client-side packages]]
 - [[Build tasks]]
 - [[Different environments]]
 - [[Default config]]

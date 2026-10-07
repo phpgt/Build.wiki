@@ -47,6 +47,20 @@ If the version is omitted, it defaults to `*`, which means “the command only n
 ```ini
 require=esbuild, vendor/bin/sitemap ^1.0
 ```
+
+## Locally installed commands
+
+Build puts the project's `node_modules/.bin` at the front of PATH while checking requirements and running tasks. That means we can use the command name for a locally installed tool:
+
+```ini
+[script/**/*.es6]
+name=Bundle JavaScript
+require=esbuild >=0.17, node >=18
+execute=esbuild ./script/app.es6 --bundle --sourcemap --outfile=./www/script.js
+```
+
+An explicit path such as `./node_modules/.bin/esbuild` still works too. See [[installing client-side packages]] for how Build gets the packages ready before checking these requirements.
+
 ## The `execute` line
 
 The `execute` line is split into the command and its arguments.

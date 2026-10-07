@@ -5,7 +5,9 @@ The library does two jobs:
 - checks that the commands the project depends on are installed and meet the version constraints
 - runs the relevant commands when matching source files exist, either once or continuously in watch mode
 
-Build does not install or manage front-end tooling for us. We can keep using whatever tooling is preferred, whether that means `node_modules/.bin`, `vendor/bin`, or programs installed elsewhere on the system.
+For projects with a `package.json`, Build also checks our client-side packages and runs `npm install` if any are missing or their installed versions do not match. We can use locally installed commands such as `webpack` and `sass` straight away, without installing them globally. See [[installing client-side packages]] for how this works.
+
+We can still use whatever tooling is preferred, whether that means `node_modules/.bin`, `vendor/bin`, or programs installed elsewhere on the system. Projects without a `package.json` do not invoke npm.
 
 ## What the configuration looks like
 
@@ -30,7 +32,7 @@ require=vendor/bin/sync ^1.3
 execute=vendor/bin/sync ./asset ./www/asset --symlink
 ```
 
-When we run `vendor/bin/build`, Build checks the requirements first and then executes each task whose glob matches at least one file.
+When we run `vendor/bin/build`, Build checks client-side packages first if there is a `package.json`, then checks the declared requirements and executes each task whose glob matches at least one file.
 
 ## INI is now the default
 

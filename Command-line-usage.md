@@ -40,12 +40,9 @@ Running the command without `--watch` performs one pass:
 vendor/bin/build
 ```
 
-For each task, Build:
+Before running tasks, Build checks client-side packages if the working directory contains a `package.json`. Missing packages or versions that do not match trigger an automatic `npm install --include=dev`. Once the packages are ready, Build checks the declared requirements and runs each task whose file pattern matches at least one file.
 
-1. loads the configuration
-2. checks the declared requirements
-3. skips tasks whose file pattern matches nothing
-4. runs the command for tasks with matching files
+See [[installing client-side packages]] for the first-build experience and help with missing commands.
 
 Build prints a timestamped line for each successful task and then reports the total elapsed time.
 
@@ -60,6 +57,8 @@ vendor/bin/build --watch
 In watch mode, Build remembers the modification time of each matched file and reruns only the tasks whose matching files changed.
 
 This is usually the command we keep running during local development.
+
+The package check runs once when watch mode starts. If we change `package.json` while Build is watching, we can restart Build to check and install the updated packages.
 
 ## Build modes
 
