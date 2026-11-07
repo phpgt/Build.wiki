@@ -30,9 +30,12 @@ execute=sass ./style/style.scss ./www/style.css
 name=Publish static assets
 require=vendor/bin/sync ^1.3
 execute=vendor/bin/sync ./asset ./www/asset --symlink
+run-once=true
 ```
 
 When we run `vendor/bin/build`, Build checks client-side packages first if there is a `package.json`, then checks the declared requirements and executes each task whose glob matches at least one file.
+
+The asset task uses `run-once=true` so it only creates symlinks once per watch session. JavaScript and Sass tasks continue rebuilding when their source files change. See [[build tasks]] for the full behaviour.
 
 ## INI is now the default
 

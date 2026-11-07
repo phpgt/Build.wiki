@@ -56,6 +56,8 @@ vendor/bin/build --watch
 
 In watch mode, Build remembers the modification time of each matched file and reruns only the tasks whose matching files changed.
 
+A task configured with `run-once=true` stops scanning and executing after its first successful run in the session. Other tasks keep watching normally. Restart Build to allow completed run-once tasks to run again. See [[build tasks]] for configuration examples and failure behaviour.
+
 This is usually the command we keep running during local development.
 
 The package check runs once when watch mode starts. If we change `package.json` while Build is watching, we can restart Build to check and install the updated packages.

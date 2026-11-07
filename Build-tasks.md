@@ -27,6 +27,7 @@ The supported keys are:
 - `name`: optional label used in success output
 - `require`: optional comma-separated list of command/version pairs
 - `execute`: required command line to run
+- `run-once`: optional boolean; defaults to `false`
 
 If `name` is omitted, Build logs the command instead.
 
@@ -83,6 +84,28 @@ There are a few parser rules to be aware of:
 - the line may not contain `;`, `#`, or line breaks
 
 Those restrictions keep the configuration focused on one command invocation per task.
+
+## Running a task once per session
+
+Setup commands such as creating asset symlinks often only need to run once, even when other tasks keep watching for changes. Add `run-once=true` directly to the task:
+
+```ini
+[asset/**/*]
+name=Publish static assets
+require=vendor/bin/sync ^1.3
+execute=vendor/bin/sync ./asset ./www/asset --symlink
+run-once=true
+```
+
+The task runs when its pattern first matches at least one file. After its first successful execution, Build stops scanning that task's files and skips its command for the rest of the watch session. Other tasks continue rebuilding normally, including tasks that match the same files.
+
+If the pattern matches nothing, the task waits for matching files to appear. A failed execution does not mark the task as completed: when watching continues, it can retry after matching files change. There is no automatic retry without a file change.
+
+Restarting Build starts a new session, so the task can run again. Completion is not saved between invocations. Without `--watch`, it behaves like an ordinary task in the single build pass.
+
+Omit `run-once` or set `run-once=false` to keep normal rebuilding behaviour. INI accepts `true` or `false`; other values are rejected. In JSON, use a boolean `"run-once": true` directly on the task, as shown in [[JSON configuration example]].
+
+Mode files can override this setting in either direction. See [[different environments]].
 
 ## Full INI example
 

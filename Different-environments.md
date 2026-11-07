@@ -54,6 +54,34 @@ Mode files do not need to repeat the whole task definition.
 
 For example, if we only want to change the arguments in an execute command, we can override just that property and leave the requirements and block name alone.
 
+## Overriding run-once tasks
+
+A task's `run-once` setting can be changed for a mode. For example, if the base configuration publishes asset symlinks with `run-once=true`, we can allow it to rebuild normally in development:
+
+`build.dev.ini`
+
+```ini
+[asset/**/*]
+execute=vendor/bin/sync ./asset ./www/asset --symlink
+run-once=false
+```
+
+Keep the same pattern as the base task so the settings are merged. The INI task includes its required `execute` line. Setting `run-once=true` in a mode enables the once-per-session behaviour instead.
+
+For JSON, the equivalent override is:
+
+`build.dev.json`
+
+```json
+{
+	"asset/**/*": {
+		"run-once": false
+	}
+}
+```
+
+If the mode omits `run-once`, the base setting is retained. See [[build tasks]] for when a run-once task is considered completed.
+
 ## Adding tasks in a mode
 
 A mode file can also introduce brand new tasks.

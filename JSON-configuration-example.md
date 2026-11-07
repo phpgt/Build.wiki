@@ -3,7 +3,7 @@ Build now recommends `build.ini`, but JSON remains fully supported.
 The JSON format represents the same ideas with nested objects:
 
 - the top-level keys are glob patterns
-- each task may contain `name`, `require`, and `execute`
+- each task may contain `name`, `require`, `execute`, and `run-once`
 - `execute` contains `command` and `arguments`
 
 ## Example `build.json`
@@ -51,10 +51,13 @@ The JSON format represents the same ideas with nested objects:
 				"./www/asset",
 				"--symlink"
 			]
-		}
+		},
+		"run-once": true
 	}
 }
 ```
+
+The asset task uses `"run-once": true` directly on the task object. This must be a JSON boolean, rather than the string `"true"`. Omit it or use `false` for normal rebuilding. The task runs once successfully per watch session; see [[build tasks]] for the full behaviour.
 
 ## JSON and INI side by side
 
