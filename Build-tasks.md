@@ -107,6 +107,20 @@ Omit `run-once` or set `run-once=false` to keep normal rebuilding behaviour. INI
 
 Mode files can override this setting in either direction. See [[different environments]].
 
+## Missing commands
+
+If Build cannot find a task's executable, it reports the command from the configuration:
+
+```text
+Error: The required command can not be found (./node_modules/.bin/something)
+```
+
+Check the `execute` line for a misspelt command or path. Relative paths are resolved from the project's working directory. Command names are looked up on PATH, with the project's `node_modules/.bin` added first.
+
+For npm tools, check that the package is declared in `package.json` and install the project's dependencies with `npm install`. Build prints links to the Node.js and npm installation guides alongside the error. See [[installing client-side packages]] for the automatic package check.
+
+If the script exists but still cannot be launched, check its executable permissions and whether its interpreter is installed. A launch failure does not always mean the script file itself is missing. Commands that start but exit unsuccessfully remain task execution failures.
+
 ## Full INI example
 
 ```ini
